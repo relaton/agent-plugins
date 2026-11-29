@@ -1,0 +1,186 @@
+= Agent plugins
+
+Plugins for Claude Code and compatible agents. Each plugin is in
+`plugins/<name>/`. This repository is also a plugin marketplace with
+the name `relaton`.
+
+== Available plugins
+
+[cols="1,3",options="header"]
+|===
+|Plugin
+|Purpose
+
+|link:plugins/code-style/[code-style]
+|Language-neutral rules. Do not add comments. Remove comments that do
+not match the code. Use meaningful names. Write documentation, commit
+messages, and PR descriptions in ASD-STE100 (Simplified Technical
+English).
+
+|link:plugins/ruby-style/[ruby-style]
+|Ruby comment exceptions and naming conventions. After each edit to a
+Ruby file, the plugin runs RuboCop and sends the offenses to the agent.
+
+|link:plugins/js-style/[js-style]
+|JavaScript and TypeScript comment exceptions and naming conventions.
+After each edit to a JS or TS file, the plugin runs ESLint and sends
+the errors to the agent.
+|===
+
+Use `code-style` together with the plugin for the language of the
+project:
+
+[cols="1,2",options="header"]
+|===
+|Project
+|Plugins
+
+|Ruby
+|`code-style`, `ruby-style`
+
+|JavaScript or TypeScript
+|`code-style`, `js-style`
+
+|Ruby and JavaScript (for example, Rails with React)
+|`code-style`, `ruby-style`, `js-style`
+|===
+
+== Install
+
+=== For one user
+
+Add the marketplace, then install the plugins:
+
+[source,sh]
+----
+/plugin marketplace add relaton/agent-plugins
+/plugin install code-style@relaton
+/plugin install ruby-style@relaton
+----
+
+=== For a team
+
+Add this configuration to `.claude/settings.json` in the project
+repository. Enable only the plugins for the languages of the project.
+Commit the file. Claude Code then offers the plugins to each person who
+opens the project.
+
+[source,json]
+----
+{
+  "extraKnownMarketplaces": {
+    "relaton": {
+      "source": { "source": "github", "repo": "relaton/agent-plugins" }
+    }
+  },
+  "enabledPlugins": {
+    "code-style@relaton": true,
+    "ruby-style@relaton": true
+  }
+}
+----
+
+== How the plugins work
+
+Each plugin has a `SessionStart` hook. The hook loads all files in the
+`rules/` folder of the plugin into the agent context at the start of
+each session.
+
+The `ruby-style` and `js-style` plugins also have a `PostToolUse` hook.
+This hook runs a linter on each file that the agent edits:
+
+[cols="1,2,2",options="header"]
+|===
+|Plugin
+|Files
+|Linter
+
+|`ruby-style`
+|`.rb`, `.rake`, `.gemspec`, `Gemfile`, `Rakefile`
+|RuboCop. The hook uses `bundle exec rubocop` if `Gemfile.lock`
+includes RuboCop. Otherwise, it uses the global `rubocop` command.
+RuboCop obeys the `Exclude` list in `.rubocop.yml`.
+
+|`js-style`
+|`.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs`, `.mts`, `.cts`
+|ESLint from `node_modules/.bin/eslint` of the project. If the project
+does not have ESLint, the hook does nothing.
+|===
+
+If the linter finds errors, the hook sends them to the agent. The agent
+then corrects the code. If the linter cannot run, the hook shows the
+message to the user and does not stop the agent.
+
+=== Requirements
+
+* `code-style`: Bash.
+* `ruby-style`: Ruby, and RuboCop in the project bundle or installed
+  globally.
+* `js-style`: Node.js, and ESLint in the project dependencies.
+
+== Change the rules
+
+The rules are Markdown files in the `rules/` folder of each plugin:
+
+* `plugins/code-style/rules/comments.md`
+* `plugins/code-style/rules/naming.md`
+* `plugins/code-style/rules/writing-style.md`
+* `plugins/ruby-style/rules/ruby.md`
+* `plugins/js-style/rules/javascript.md`
+
+To change a rule, edit the file. To add a rule, add a new `.md` file.
+The hook loads all `.md` files in the folder.
+
+Put rules for all languages in `code-style`. Put rules for one language
+in the plugin for that language.
+
+Write rules that the agent can verify. For example, "Predicate methods
+end with `?`" is better than "Use good names."
+
+After you change a plugin, increase `version` in its `plugin.json`.
+Users then see that an update is available.
+
+== Add a plugin
+
+In these steps, `<name>` is the name of the new plugin, for example
+`rails-review`. Use the same name for the folder, for the `name` field
+in `plugin.json`, and for the `name` field of the plugin entry in
+`marketplace.json`.
+
+. Create the folder `plugins/<name>/`.
+. Add `plugins/<name>/.claude-plugin/plugin.json`.
+. Add the rules, skills, hooks, or scripts of the plugin.
+. Write the hook scripts in the language of the plugin. For example,
+  `ruby-style` scripts use Ruby and `js-style` scripts use Node.js.
+. Add an entry for the plugin to `.claude-plugin/marketplace.json`.
+. Make the scripts executable: `chmod +x plugins/<name>/scripts/*`.
+
+NOTE: A plugin cannot use files outside its folder. Claude Code copies
+each plugin to a different location when it installs the plugin. Put a
+copy of each shared script, for example `load_rules.sh`, in each
+plugin.
+
+== Test a change locally
+
+. Add your local copy as a marketplace:
++
+[source,sh]
+----
+/plugin marketplace add ./agent-plugins
+/plugin install code-style@relaton
+----
+. Start a new session.
+. Ask the agent to quote the rules that it received at session start.
+  The rules do not show in `/context`, because the hook adds them to
+  the conversation.
+. Run `/hooks` and make sure that the hooks of the plugin are in the
+  list.
+. Ask the agent to edit a Ruby or JS file. Make sure that the linter
+  runs.
+
+If a hook does not run, start Claude Code with `claude --debug`. The
+debug output shows each hook and its errors.
+
+== License
+
+See link:LICENSE[LICENSE].

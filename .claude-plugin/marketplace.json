@@ -1,0 +1,30 @@
+{
+  "name": "relaton",
+  "owner": {
+    "name": "Relaton",
+    "url": "https://github.com/relaton"
+  },
+  "metadata": {
+    "description": "Coding and writing rules for Claude Code: language-neutral rules plus Ruby and JavaScript/TypeScript plugins with linter hooks."
+  },
+  "plugins": [
+    {
+      "name": "code-style",
+      "description": "Language-neutral rules: no new comments, remove comments that do not match the code, meaningful names, ASD-STE100 for docs, commits, and PRs.",
+      "source": "./plugins/code-style",
+      "category": "code-style"
+    },
+    {
+      "name": "ruby-style",
+      "description": "Ruby comment exceptions and naming conventions. Runs RuboCop on each edited Ruby file. Use with code-style.",
+      "source": "./plugins/ruby-style",
+      "category": "code-style"
+    },
+    {
+      "name": "js-style",
+      "description": "JavaScript/TypeScript comment exceptions and naming conventions. Runs ESLint on each edited file. Use with code-style.",
+      "source": "./plugins/js-style",
+      "category": "code-style"
+    }
+  ]
+}

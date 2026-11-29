@@ -1,0 +1,11 @@
+# Naming
+- Name things in domain terms: `overdue_invoices`, not `data`, `result`, `list`, `items`, `tmp`, `obj`.
+- Do not abbreviate. Exceptions: widely known terms (`id`, `url`, `html`, `api`).
+- Functions and methods that do something: verb phrases (`send_reminder`). Ones that return a value: noun phrases (`total_amount`).
+- Booleans read as yes/no questions.
+- Classes, modules, and types: nouns. Do not use `Manager`, `Helper`, `Util`, `Processor`, or `Handler` unless the domain uses the word.
+- Constants describe meaning, not value: `MAX_RETRY_ATTEMPTS`, not `THREE`.
+- Use one name for one concept across the codebase. Do not mix `customer`, `client`, and `user` for the same thing.
+- Name length matches scope: short names only for very small scopes, such as a block parameter.
+- If you cannot find a clear name, the unit probably does too much. Split it.
+- Follow the casing conventions of the language. Language plugins define them.
