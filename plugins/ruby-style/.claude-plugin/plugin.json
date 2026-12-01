@@ -1,7 +1,7 @@
 {
   "name": "ruby-style",
   "description": "Ruby rules: comment exceptions, Ruby naming conventions. Runs RuboCop on each edited Ruby file. Use with code-style.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": { "name": "Andrei" },
   "repository": "https://github.com/relaton/agent-plugins",
   "license": "MIT",
