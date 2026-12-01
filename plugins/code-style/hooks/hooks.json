@@ -9,6 +9,49 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/review_turn.sh record"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/review_turn.sh start-turn"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/review_turn.sh end-session"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "agent",
+            "timeout": 120,
+            "statusMessage": "Checking the work of this turn against the rules",
+            "prompt": "You check the work of one agent turn against the project rules. The hook input JSON is: $ARGUMENTS\n\n1. If stop_hook_active is true, return ok true.\n2. In the directory `cwd` of the hook input, use the Read tool on .git/code-style/<session_id>/review.md. If the file does not exist, is empty, or you cannot read it, return ok true. Do not use other tools.\n3. The file has two parts. \"# Rules\" holds the project rules. Do not use rules from other sources. \"# Changes of this turn\" holds the commit messages of this turn and a git diff of the files that the agent changed.\n4. Check the commit messages and the added lines of the diff (lines that start with +) against the rules. Use the other lines only as context. Apply each rule only to the text that it covers, for example Ruby rules only to Ruby files.\n\nReturn ok false only for a clear violation. In reason, list each problem: the file or commit, the quoted text, the rule, and a fix. A commit message can be fixed with git commit --amend if the commit is not pushed. If you are not sure, return ok true."
+          }
+        ]
+      }
     ]
   }
 }

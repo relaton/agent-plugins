@@ -1,7 +1,7 @@
 {
   "name": "code-style",
   "description": "Language-neutral coding and writing rules: no new comments, remove comments that do not match the code, meaningful names, ASD-STE100 for docs, commit messages, and PR descriptions.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": { "name": "Andrei" },
   "repository": "https://github.com/relaton/agent-plugins",
   "license": "MIT",

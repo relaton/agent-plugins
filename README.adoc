@@ -86,6 +86,39 @@ Each plugin has a `SessionStart` hook. The hook loads all files in the
 `rules/` folder of the plugin into the agent context at the start of
 each session.
 
+=== Check at the end of each turn
+
+The agent can ignore rules in its context. For this reason, the
+`code-style` plugin checks the work of each turn against the same rule
+files. The rule files are the only definition of the rules.
+
+. At the start of the session, the `SessionStart` hook of each plugin
+  copies its rule files to `.git/code-style/<session_id>/rules/`.
+. After each edit and each Bash command, a `PostToolUse` hook writes
+  `.git/code-style/<session_id>/review.md`. This file holds the rules,
+  the commit messages of the turn, and the diff of the edited files.
+. When the agent stops, a `Stop` agent hook reads `review.md`. It
+  checks the added lines and the commit messages against the rules.
+. If the hook finds a problem, the agent continues and corrects it. The
+  agent can amend a commit that it made in the turn.
+. At the next user prompt, the hook starts a new review. At the end of
+  the session, it deletes the session folder.
+
+The hook checks each turn one time. It does not check the corrections
+again.
+
+The check runs only in a git repository. The review file must be in the
+project folder, because the hook agent cannot read files outside it.
+In a git worktree, the git folder is outside the project, so the check
+does nothing. The check also does not see files that a Bash command
+changes, for example with `sed -i`. It sees commits from Bash commands.
+
+The agent hook uses the default small, fast model of Claude Code. It
+runs only in a turn with edits or commits. To remove the check, delete
+the `Stop` hook from `plugins/code-style/hooks/hooks.json`.
+
+=== Linters after each change
+
 The `ruby-style` and `js-style` plugins also have a `PostToolUse` hook.
 This hook runs a linter on each file that the agent edits:
 
@@ -113,7 +146,8 @@ message to the user and does not stop the agent.
 
 === Requirements
 
-* `code-style`: Bash.
+* `code-style`: Bash, git, and `jq`. macOS 15 and later include `jq`.
+  On other systems, install `jq` with the package manager.
 * `ruby-style`: Ruby, and RuboCop in the project bundle or installed
   globally.
 * `js-style`: Node.js, and ESLint in the project dependencies.
