@@ -36,3 +36,19 @@
     end
   end
 end
+
+RSpec.describe 'load_rules.sh outside a git repository' do
+  include_context 'with a temporary git project'
+
+  %w[code-style js-style ruby-style].each do |plugin_name|
+    it "prints the rules of #{plugin_name} and copies nothing" do
+      plain_dir = FileUtils.mkdir_p(File.join(workspace, 'plain')).first
+
+      hook_run = run_hook(File.join(plugin_root(plugin_name), 'scripts', 'load_rules.sh'),
+                          input: '{"session_id":"session-1"}', project_dir: plain_dir, plugin: plugin_name)
+
+      expect(hook_run).to have_attributes(exit_status: 0, stdout: start_with('# '))
+      expect(Dir.children(plain_dir)).to be_empty
+    end
+  end
+end

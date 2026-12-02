@@ -220,6 +220,27 @@ and for each push to `main`.
 When you fix a bug in a hook script, add a spec that fails without the
 fix.
 
+=== Measure the coverage
+
+Set `COVERAGE=1` to measure the line coverage of the hook scripts:
+
+[source,sh]
+----
+COVERAGE=1 bundle exec rspec
+----
+
+* Ruby and Bash: the report is in `coverage/index.html`.
+* Node.js: the report is in `coverage/node/index.html`. The run also
+  shows a summary table. The report needs `npx`, which downloads `c8`.
+
+Bash coverage needs Bash 4.1 or later. macOS includes Bash 3.2.
+On macOS, the run does not measure the Bash scripts. To measure them, install
+a newer Bash and set `BASHCOV_BASH_PATH` to its path, for example
+`BASHCOV_BASH_PATH=/opt/homebrew/bin/bash`.
+
+On Linux, GitHub Actions measures the coverage and keeps the `coverage`
+folder as a build artifact.
+
 == Test a change locally
 
 . Add your local copy as a marketplace:

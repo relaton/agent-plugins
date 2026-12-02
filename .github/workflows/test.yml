@@ -29,3 +29,11 @@ jobs:
         if: runner.os == 'Linux'
         run: command -v jq || sudo apt-get install --yes jq
       - run: bundle exec rspec
+        env:
+          COVERAGE: ${{ runner.os == 'Linux' && '1' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always() && runner.os == 'Linux'
+        with:
+          name: coverage
+          path: coverage/
+          include-hidden-files: true
