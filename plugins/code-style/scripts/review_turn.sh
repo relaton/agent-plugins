@@ -47,12 +47,32 @@ file_diff() {
   fi
 }
 
-turn_commits() {
+created_commits() {
+  git -C "$repository_root" reflog --format='%H%x09%gs' HEAD 2>/dev/null |
+    awk -F '\t' '$2 ~ /^(commit|cherry-pick|revert)[ :(]/ { print $1 }' || true
+}
+
+turn_range() {
   local start_commit
   start_commit=$(cat "$turn_start_commit" 2>/dev/null || true)
   if [[ -n $start_commit ]]; then
-    git -C "$repository_root" log --format='commit %h%n%B' "$start_commit..HEAD" 2>/dev/null || true
+    echo "$start_commit..HEAD"
+  else
+    echo HEAD
   fi
+}
+
+own_turn_commits() {
+  git -C "$repository_root" rev-list "$(turn_range)" 2>/dev/null |
+    awk 'NR == FNR { own[$1]; next } $1 in own' <(created_commits) - || true
+}
+
+turn_commits() {
+  local commits
+  [[ -f $turn_start_commit ]] || return 0
+  commits=$(own_turn_commits)
+  [[ -n $commits ]] || return 0
+  git -C "$repository_root" log --no-walk=unsorted --stdin --format='commit %h%n%B' <<<"$commits" 2>/dev/null || true
 }
 
 write_review() {
