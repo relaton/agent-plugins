@@ -15,6 +15,12 @@ def rubocop_command(project)
   bundled ? %w[bundle exec rubocop] : %w[rubocop]
 end
 
+def inside_project?(file, project)
+  File.realpath(file).start_with?(File.join(File.realpath(project), ''))
+rescue SystemCallError
+  false
+end
+
 def parsed_report(stdout)
   report = JSON.parse(stdout)
   report if report.is_a?(Hash) && report['files'].is_a?(Array)
@@ -42,6 +48,8 @@ file = JSON.parse($stdin.read).dig('tool_input', 'file_path').to_s
 exit 0 unless file.match?(RUBY_FILE) && File.exist?(file)
 
 project = ENV.fetch('CLAUDE_PROJECT_DIR', Dir.pwd)
+exit 0 unless inside_project?(file, project)
+
 stdout, stderr, status = Open3.capture3(
   *rubocop_command(project), '--format', 'json', '--force-exclusion', file, chdir: project
 )

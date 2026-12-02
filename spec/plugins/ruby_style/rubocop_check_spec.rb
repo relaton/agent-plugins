@@ -22,6 +22,34 @@ RSpec.describe 'rubocop_check.rb file filter' do
   end
 end
 
+RSpec.describe 'rubocop_check.rb project boundary' do
+  include_context 'with the RuboCop hook'
+
+  before { stub_rubocop(exit_status: 3) }
+
+  it 'ignores a Ruby file outside the project' do
+    expect(check(write_file(File.join(workspace, 'scratchpad', 'repro.rb'), "puts 'hi'\n")).exit_status).to eq(0)
+  end
+
+  it 'ignores a Ruby file in a folder whose name starts with the project name' do
+    expect(check(write_file("#{project_dir}-copy/app.rb", "puts 'hi'\n")).exit_status).to eq(0)
+  end
+
+  it 'checks a Ruby file that the agent reaches through a symbolic link to the project' do
+    write_file(File.join(project_dir, 'app.rb'), "puts 'hi'\n")
+    File.symlink(project_dir, File.join(workspace, 'linked-project'))
+
+    expect(check(File.join(workspace, 'linked-project', 'app.rb')).exit_status).to eq(1)
+  end
+
+  it 'ignores the file when the project folder does not exist' do
+    ruby_file = write_file(File.join(project_dir, 'app.rb'), "puts 'hi'\n")
+
+    expect(check(ruby_file, environment: { 'CLAUDE_PROJECT_DIR' => File.join(workspace, 'missing') }))
+      .to have_attributes(exit_status: 0, stderr: '')
+  end
+end
+
 RSpec.describe 'rubocop_check.rb report' do
   include_context 'with the RuboCop hook'
 

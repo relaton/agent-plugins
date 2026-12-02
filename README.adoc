@@ -138,12 +138,14 @@ This hook runs a linter on each file that the agent edits:
 |RuboCop. The hook uses `bundle exec rubocop` if `Gemfile.lock`
 includes RuboCop. Otherwise, it uses the global `rubocop` command.
 RuboCop obeys the `Exclude` list in `.rubocop.yml`.
+The hook ignores files outside the project folder, for example scratchpad files.
 If RuboCop cannot run, the hook shows a short warning and does not block the agent.
 
 |`js-style`
 |`.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs`, `.mts`, `.cts`
 |ESLint from `node_modules/.bin/eslint` of the project. If the project
 does not have ESLint, the hook does nothing.
+The hook ignores files outside the project folder, for example scratchpad files.
 |===
 
 If the linter finds errors, the hook sends them to the agent. The agent
