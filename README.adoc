@@ -194,11 +194,31 @@ in `plugin.json`, and for the `name` field of the plugin entry in
   `ruby-style` scripts use Ruby and `js-style` scripts use Node.js.
 . Add an entry for the plugin to `.claude-plugin/marketplace.json`.
 . Make the scripts executable: `chmod +x plugins/<name>/scripts/*`.
+. Add specs for the hook scripts in `spec/plugins/<name>/`.
 
 NOTE: A plugin cannot use files outside its folder. Claude Code copies
 each plugin to a different location when it installs the plugin. Put a
 copy of each shared script, for example `load_rules.sh`, in each
 plugin.
+
+== Run the specs
+
+The specs in `spec/` run each hook script as a separate process. Each
+spec sends hook input on stdin in a temporary git repository. Stub
+commands replace RuboCop, Bundler, and ESLint. The specs need Ruby,
+Bundler, Node.js, git, and `jq`.
+
+[source,sh]
+----
+bundle install
+bundle exec rspec
+----
+
+GitHub Actions runs the specs on Linux and macOS for each pull request
+and for each push to `main`.
+
+When you fix a bug in a hook script, add a spec that fails without the
+fix.
 
 == Test a change locally
 
