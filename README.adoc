@@ -113,6 +113,11 @@ In a git worktree, the git folder is outside the project, so the check
 does nothing. The check also does not see files that a Bash command
 changes, for example with `sed -i`. It sees commits from Bash commands.
 
+The check uses only the commits that the agent made in the turn. The
+HEAD reflog identifies them: `commit`, `cherry-pick`, and `revert`
+entries. The check ignores commits that come from `git pull` or a
+fast-forward merge, because other people made them.
+
 The agent hook uses the default small, fast model of Claude Code. It
 runs only in a turn with edits or commits. To remove the check, delete
 the `Stop` hook from `plugins/code-style/hooks/hooks.json`.
