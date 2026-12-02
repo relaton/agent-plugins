@@ -101,3 +101,27 @@ RSpec.describe 'rubocop_check.rb command choice' do
     expect(recorded_command).to eq("rubocop --format json --force-exclusion #{ruby_file}\n")
   end
 end
+
+RSpec.describe 'rubocop_check.rb unexpected RuboCop output' do
+  include_context 'with the RuboCop hook'
+
+  let(:ruby_file) { write_file(File.join(project_dir, 'app.rb'), "puts 'hello'\n") }
+
+  it 'reports JSON that is not a RuboCop report' do
+    stub_rubocop(stdout: '{"files":{}}', exit_status: 0)
+
+    expect(check(ruby_file)).to have_attributes(exit_status: 1, stderr: start_with("rubocop could not run:\n"))
+  end
+
+  it 'reports a valid report with an unexpected exit status' do
+    stub_rubocop(stdout: '{"files":[]}', exit_status: 2)
+
+    expect(check(ruby_file)).to have_attributes(exit_status: 1, stderr: start_with("rubocop could not run:\n"))
+  end
+
+  it 'shows only the first 5 lines of the failure output' do
+    stub_failing_command('rubocop', (1..8).map { |number| "line #{number}" }.join("\n"), 2)
+
+    expect(check(ruby_file).stderr).to eq("rubocop could not run:\n#{(1..5).map { |number| "line #{number}\n" }.join}")
+  end
+end

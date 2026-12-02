@@ -9,6 +9,18 @@ RSpec.describe 'eslint_check.mjs file filter' do
     expect(check(write_file(File.join(project_dir, 'notes.md'), "# Notes\n")).exit_status).to eq(0)
   end
 
+  it 'ignores input without a file path' do
+    stub_eslint('unexpected', 2)
+
+    expect(check(nil).exit_status).to eq(0)
+  end
+
+  it 'ignores a JavaScript file that does not exist' do
+    stub_eslint('unexpected', 2)
+
+    expect(check(File.join(project_dir, 'missing.js')).exit_status).to eq(0)
+  end
+
   it 'ignores the file when the project has no local ESLint' do
     expect(check(script_file)).to have_attributes(exit_status: 0, stderr: '')
   end

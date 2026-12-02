@@ -23,9 +23,11 @@ module HookScript
   end
 
   def run_hook(command, input:, project_dir:, plugin: nil, environment: {})
+    command = Array(command)
+    command, environment = HookCoverage.instrument(command, environment) if HookCoverage.enabled?
     stdout, stderr, status = without_bundler do
       hook_environment = claude_environment(project_dir, plugin).merge(environment)
-      Open3.capture3(hook_environment, *Array(command), stdin_data: input, chdir: project_dir)
+      Open3.capture3(hook_environment, *command, stdin_data: input, chdir: project_dir)
     end
     HookRun.new(stdout, stderr, status.exitstatus)
   end
@@ -65,6 +67,11 @@ module HookScript
   def path_with(directory)
     host_path = defined?(Bundler) ? Bundler.original_env.fetch('PATH') : ENV.fetch('PATH')
     [directory, host_path].join(File::PATH_SEPARATOR)
+  end
+
+  def executable_on_path(name)
+    ENV.fetch('PATH').split(File::PATH_SEPARATOR).map { |directory| File.join(directory, name) }
+       .find { |path| File.file?(path) && File.executable?(path) }
   end
 
   private

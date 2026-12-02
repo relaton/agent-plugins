@@ -20,6 +20,10 @@ RSpec.shared_context 'with the turn review hook' do
     review_turn('record', { session_id: 'session-1', tool_input: { file_path: file_path } }, directory: directory)
   end
 
+  def record_bash_call
+    review_turn('record', { session_id: 'session-1', tool_input: { command: 'git commit' } })
+  end
+
   def review
     File.exist?(review_file) ? File.read(review_file) : nil
   end

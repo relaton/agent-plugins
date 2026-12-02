@@ -13,4 +13,9 @@ RSpec.configure do |config|
   config.disable_monkey_patching!
   config.order = :random
   config.include HookScript
+
+  if HookCoverage.enabled?
+    config.before(:suite) { HookCoverage.prepare }
+    config.after(:suite) { HookCoverage.report }
+  end
 end
