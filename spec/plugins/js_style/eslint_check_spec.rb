@@ -26,6 +26,32 @@ RSpec.describe 'eslint_check.mjs file filter' do
   end
 end
 
+RSpec.describe 'eslint_check.mjs project boundary' do
+  include_context 'with the ESLint hook'
+
+  before { stub_eslint('unexpected', 2) }
+
+  it 'ignores a script outside the project' do
+    expect(check(write_file(File.join(workspace, 'scratchpad', 'repro.ts'), "export {};\n")).exit_status).to eq(0)
+  end
+
+  it 'ignores a script in a folder whose name starts with the project name' do
+    expect(check(write_file("#{project_dir}-copy/app.ts", "export {};\n")).exit_status).to eq(0)
+  end
+
+  it 'checks a script that the agent reaches through a symbolic link to the project' do
+    script_file
+    File.symlink(project_dir, File.join(workspace, 'linked-project'))
+
+    expect(check(File.join(workspace, 'linked-project', 'src', 'app.ts')).exit_status).to eq(1)
+  end
+
+  it 'ignores the file when the project folder does not exist' do
+    expect(check(script_file, environment: { 'CLAUDE_PROJECT_DIR' => File.join(workspace, 'missing') }))
+      .to have_attributes(exit_status: 0, stderr: '')
+  end
+end
+
 RSpec.describe 'eslint_check.mjs result' do
   include_context 'with the ESLint hook'
 

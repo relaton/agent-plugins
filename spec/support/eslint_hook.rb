@@ -10,8 +10,9 @@ RSpec.shared_context 'with the ESLint hook' do
                      "#!/bin/sh\necho \"#{output} $*\"\nexit #{exit_status}\n")
   end
 
-  def check(file_path)
+  def check(file_path, environment: {})
     run_hook(File.join(plugin_root('js-style'), 'scripts', 'eslint_check.mjs'),
-             input: JSON.generate(tool_input: { file_path: file_path }), project_dir: project_dir)
+             input: JSON.generate(tool_input: { file_path: file_path }), project_dir: project_dir,
+             environment: environment)
   end
 end
