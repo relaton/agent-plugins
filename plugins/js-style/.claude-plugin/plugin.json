@@ -1,7 +1,7 @@
 {
   "name": "js-style",
-  "description": "JavaScript and TypeScript rules: comment exceptions, naming conventions. Runs ESLint on each edited file. Use with code-style.",
-  "version": "0.2.1",
+  "description": "JavaScript and TypeScript rules: comment exceptions, naming conventions. Runs ESLint on each edited file and reports added comments that the rules do not allow. Use with code-style.",
+  "version": "0.3.0",
   "author": { "name": "Andrei" },
   "repository": "https://github.com/relaton/agent-plugins",
   "license": "MIT",
