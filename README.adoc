@@ -20,11 +20,12 @@ English).
 |link:plugins/ruby-style/[ruby-style]
 |Ruby comment exceptions and naming conventions. After each edit to a
 Ruby file, the plugin runs RuboCop and sends the offenses to the agent.
+It also reports the comments that the edit adds.
 
 |link:plugins/js-style/[js-style]
 |JavaScript and TypeScript comment exceptions and naming conventions.
 After each edit to a JS or TS file, the plugin runs ESLint and sends
-the errors to the agent.
+the errors to the agent. It also reports the comments that the edit adds.
 |===
 
 Use `code-style` together with the plugin for the language of the
@@ -151,6 +152,36 @@ The hook ignores files outside the project folder, for example scratchpad files.
 If the linter finds errors, the hook sends them to the agent. The agent
 then corrects the code. If the linter cannot run, the hook shows the
 message to the user and does not stop the agent.
+
+=== Comment check after each change
+
+The `ruby-style` and `js-style` plugins have a second `PostToolUse`
+hook. After each `Edit`, `Write`, or `MultiEdit` of a file of the
+language, the hook finds the comments that the edit adds. It sends each
+comment that the rules do not allow to the agent. The agent then deletes
+the comment.
+
+* A comment is added if the new text of the tool call contains a line
+  of the comment and the old text does not. For `Write`, the old text
+  is the file in `HEAD`.
+* The allowed exceptions are the ones in the `rules/` file of the
+  plugin. `ruby-style` allows YARD docs only in `lib/`.
+* `ruby-style` finds comments with `Ripper`.
+* `js-style` finds comments with its own scanner. The scanner skips
+  strings and template literals.
+
+The check has these limits:
+
+* The `js-style` scanner does not parse regular expression literals or
+  JSX text. A `//` in them can cause a false report.
+* The check compares text, not positions. A new comment that has the
+  same text as an old comment is not reported.
+* A `Write` compares the file with `HEAD`. The check reports an
+  uncommitted comment again at each `Write`.
+* The hook ignores files outside the project folder.
+
+The check does not use git hooks or an agent. Thus it also runs in a
+git worktree. The `Stop` review does not run in a git worktree.
 
 === Requirements
 

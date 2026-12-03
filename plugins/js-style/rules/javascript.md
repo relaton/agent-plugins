@@ -20,3 +20,6 @@
 ## ESLint
 - After you edit a JS or TS file, a hook runs ESLint and reports errors. Fix every error.
 - Do not change the ESLint config to remove an error unless the user asks.
+
+## Comment check
+- After you edit a JS or TS file, a hook reports the added comments that are not allowed. Delete them.

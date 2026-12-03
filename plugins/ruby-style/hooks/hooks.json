@@ -11,7 +11,8 @@
       {
         "matcher": "Edit|Write|MultiEdit",
         "hooks": [
-          { "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/scripts/rubocop_check.rb" }
+          { "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/scripts/rubocop_check.rb" },
+          { "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/scripts/comment_check.rb" }
         ]
       }
     ]
