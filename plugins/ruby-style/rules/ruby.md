@@ -1,7 +1,7 @@
 # Ruby
 ## Allowed comments
 - Magic comments: `# frozen_string_literal: true`, `# encoding:`.
-- YARD docs on the public API of a gem.
+- YARD docs with tags on the public API of a gem, in `lib/`.
 - `# rubocop:disable <Cop>` with a reason, on the smallest possible scope. Prefer fixing the code.
 - `# :nodoc:`.
 
@@ -16,3 +16,6 @@
 ## RuboCop
 - After you edit a Ruby file, a hook runs RuboCop and reports offenses. Fix every offense.
 - Do not change `.rubocop.yml` to remove an offense unless the user asks.
+
+## Comment check
+- After you edit a Ruby file, a hook reports the added comments that are not allowed. Delete them.
